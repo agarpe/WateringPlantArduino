@@ -70,8 +70,8 @@ void start_display()
   tft.fillScreen(TFT_BLACK);
   tft.setCursor(0, 2); // (x, y)
   tft.setTextColor(TFT_YELLOW);
-  tft.setTextSize(4);
-  tft.println("Vascongadas \n\n Watering");
+  tft.setTextSize(3);
+  tft.println("\nVascongadas \n\n Watering");
   delay(3000);
 }
 
@@ -96,9 +96,12 @@ void setup() {
 
 void switch_pumps(bool flag)
 {
-   digitalWrite(water_pump_1, flag); // turn on/off the water pumps.
-   digitalWrite(water_pump_2, flag); 
-   digitalWrite(water_pump_3, flag); 
+  
+  for (int i = 0; i < numPlants; i++) {
+   digitalWrite(pumpPins[i], flag); // turn on/off the water pumps.
+   if (flag == HIGH)
+    timesWatered[i]++;
+  }
   
 }
 
@@ -153,6 +156,8 @@ void loop() {
       delay(5); 
       
       switch_pumps(LOW);
+      
+      count = 0;
       
       IrReceiver.resume();
       digitalWrite(LED_R, LOW); // turn on red led 
