@@ -36,6 +36,8 @@
 #define TEMP2 A4
 #define TEMP1 A3 
 
+#define DRY_VALUE 600
+
 
 // create instance of TFT display
 TFT_eSPI tft = TFT_eSPI();
@@ -57,6 +59,8 @@ const unsigned long waitDuration = 7200000;    // 2 horas en ms
 unsigned long wateringStartTime[numPlants] = {0, 0, 0};
 unsigned long waitStartTime[numPlants] = {0, 0, 0};
 
+unsigned int timesWatered[numPlants] = {0, 0, 0};
+
 bool isWatering[numPlants] = {false, false, false};
 bool isWaiting[numPlants] = {false, false, false};
 
@@ -64,7 +68,7 @@ void start_display()
 { 
   tft.setRotation(0);
   tft.fillScreen(TFT_BLACK);
-  tft.setCursor(0, 0); // (x, y)
+  tft.setCursor(0, 2); // (x, y)
   tft.setTextColor(TFT_YELLOW);
   tft.setTextSize(4);
   tft.println("Vascongadas \n\n Watering");
@@ -174,26 +178,31 @@ void loop() {
     tft.setTextColor(TFT_WHITE);
     tft.setTextSize(3);
   
-    tft.println("Temperatures:");
-    tft.print("\t1: "); tft.println(ntc_1_temp.index);
-    tft.print("\t2: "); tft.println(ntc_2_temp.index);
-    tft.print("\t3: "); tft.println(ntc_3_temp.index);
-  
-    tft.println("Humidity:");
-    tft.print("\t1: "); tft.println(value_1);
-    tft.print("\t2: "); tft.println(value_2);
-    tft.print("\t3: "); tft.println(value_3);
+    tft.println("Temp/Humidity:");
+    tft.print("\t1: "); tft.print(ntc_1_temp.index);tft.print(" ");tft.println(value_1);
+    tft.print("\t2: "); tft.print(ntc_2_temp.index);tft.print(" ");tft.println(value_2);
+    tft.print("\t3: "); tft.print(ntc_3_temp.index);tft.print(" ");tft.println(value_3);
+    tft.println("Times watered");
+    tft.print("\t1: "); tft.println(timesWatered[0]);
+    tft.print("\t2: "); tft.println(timesWatered[1]);
+    tft.print("\t3: "); tft.println(timesWatered[2]);
     
   
-    Serial.println("Temperatures:");
-    Serial.print("\tNTC1: "); Serial.println(ntc_1_temp.index);
-    Serial.print("\tNTC2: "); Serial.println(ntc_2_temp.index);
-    Serial.print("\tNTC3: "); Serial.println(ntc_3_temp.index);
-    
-    Serial.println("Humidity:");
-    Serial.print("\tmoisture1: "); Serial.println(value_1);
-    Serial.print("\tmoisture2: "); Serial.println(value_2);
-    Serial.print("\tmoisture3: "); Serial.println(value_3);
+//    tft.println("Humidity:");
+//    tft.print("\t1: "); tft.println(value_1);
+//    tft.print("\t2: "); tft.println(value_2);
+//    tft.print("\t3: "); tft.println(value_3);
+//    
+  
+//    Serial.println("Temperatures:");
+//    Serial.print("\tNTC1: "); Serial.println(ntc_1_temp.index);
+//    Serial.print("\tNTC2: "); Serial.println(ntc_2_temp.index);
+//    Serial.print("\tNTC3: "); Serial.println(ntc_3_temp.index);
+//    
+//    Serial.println("Humidity:");
+//    Serial.print("\tmoisture1: "); Serial.println(value_1);
+//    Serial.print("\tmoisture2: "); Serial.println(value_2);
+//    Serial.print("\tmoisture3: "); Serial.println(value_3);
     delay(3000);
     
   }
@@ -209,11 +218,12 @@ void loop() {
   for (int i = 0; i < numPlants; i++) {
     float moistureValue = analogRead(moisturePins[i]);
   
-    if (!isWatering[i] && !isWaiting[i] && moistureValue > 500) {
+    if (!isWatering[i] && !isWaiting[i] && moistureValue > DRY_VALUE) {
       // Empezar a regar planta i
       digitalWrite(pumpPins[i], HIGH);
       wateringStartTime[i] = currentMillis;
       isWatering[i] = true;
+      timesWatered[i]++;
       Serial.print("Regando planta ");
       Serial.println(i + 1);
     }
